@@ -132,7 +132,7 @@ let st=null;try{st=window.localStorage}catch(_){}
 const get=k=>{try{return st&&st.getItem(k)}catch(_){return null}},put=(k,v)=>{try{st&&st.setItem(k,v)}catch(_){}},del=k=>{try{st&&st.removeItem(k)}catch(_){}};
 const ITER=310000,PATH='vault.json';
 const say=(id,t,cls)=>{const e=$(id);e.textContent=t;e.className='msg'+(cls?' '+cls:'')};
-let S={raw:null,km:null,codes:{},show:false};
+let S={raw:null,km:null,codes:{},names:{},show:false};
 
 $('repo').value=get('rg_repo')||$('repo').value;
 const tokv=get('rg_token');if(tokv)$('tok').placeholder='Ключ сохранён на этом устройстве';
@@ -146,7 +146,8 @@ async function api(method,body){
  return r.json();
 }
 async function loadVault(){const j=await api('GET');if(!j)return null;return{v:JSON.parse(td.decode(unb64(j.content))),sha:j.sha}}
-async function saveVault(v,sha,msg){v.saved=new Date().toISOString();await api('PUT',{message:msg,content:b64(te.encode(JSON.stringify(v))),sha:sha||undefined,branch:'main'})}
+async function seal(v){if(!S.km)return;for(const u of v.users||[]){if(u.name!=null){u.n=await enc(S.km,te.encode(u.name));delete u.name}}}
+async function saveVault(v,sha,msg){await seal(v);v.saved=new Date().toISOString();await api('PUT',{message:msg,content:b64(te.encode(JSON.stringify(v))),sha:sha||undefined,branch:'main'})}
 
 async function route(){
  ['setup','login','panel'].forEach(i=>$(i).hidden=true);$('lock').hidden=true;
@@ -179,23 +180,25 @@ $('lform').onsubmit=async e=>{e.preventDefault();const b=$('lbtn');b.disabled=tr
  try{const x=await loadVault();const km=await derive($('mc').value,x.v.sm,x.v.iter);let raw;try{raw=await dec(km,x.v.master)}catch(_){throw new Error('Мастер-код не подходит.')}
   S.raw=raw;S.km=km;$('mc').value='';say('lmsg','');route()}
  catch(e){say('lmsg',e.message,'err')}finally{b.disabled=false}};
-$('lock').onclick=()=>{S={raw:null,km:null,codes:{},show:false};route()};
+$('lock').onclick=()=>{S={raw:null,km:null,codes:{},names:{},show:false};route()};
 
 async function refresh(x){
- x=x||await loadVault();S.codes={};
- for(const u of x.v.users){try{S.codes[u.id]=td.decode(await dec(S.km,u.c))}catch(_){S.codes[u.id]='?'}}
+ x=x||await loadVault();
+ if(x.v.users.some(u=>u.name!=null)){await saveVault(x.v,x.sha,'Шифрование ФИО');x=await loadVault()}
+ S.codes={};S.names={};
+ for(const u of x.v.users){try{S.codes[u.id]=td.decode(await dec(S.km,u.c))}catch(_){S.codes[u.id]='?'}try{S.names[u.id]=u.n?td.decode(await dec(S.km,u.n)):(u.name||'')}catch(_){S.names[u.id]='?'}}
  S.users=x.v.users;render();
 }
 const fmtD=s=>{try{return new Date(s).toLocaleDateString('ru-RU')}catch(_){return''}};
 function render(){
  const f=$('flt').value.trim().toLowerCase();
- const list=(S.users||[]).filter(u=>!f||u.name.toLowerCase().includes(f)||(S.codes[u.id]||'').toLowerCase().includes(f)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+ const nm=u=>S.names[u.id]||'';const list=(S.users||[]).filter(u=>!f||nm(u).toLowerCase().includes(f)||(S.codes[u.id]||'').toLowerCase().includes(f)).sort((a,b)=>nm(a).localeCompare(nm(b),'ru'));
  $('cnt').textContent=(S.users||[]).length+' чел.';
- $('list').innerHTML=list.length?list.map(u=>`<div class="it" data-id="${esc(u.id)}"><div><div class="nm">${esc(u.name)}</div><div class="meta">Добавлен ${esc(fmtD(u.added))}</div></div><code>${S.show?esc(S.codes[u.id]):'••••••'}</code><button class="dng" data-off="${esc(u.id)}">Отключить</button></div>`).join(''):'<p class="hint">Пока никого нет. Добавьте сотрудников выше.</p>';
+ $('list').innerHTML=list.length?list.map(u=>`<div class="it" data-id="${esc(u.id)}"><div><div class="nm">${esc(nm(u))}</div><div class="meta">Добавлен ${esc(fmtD(u.added))}</div></div><code>${S.show?esc(S.codes[u.id]):'••••••'}</code><button class="dng" data-off="${esc(u.id)}">Отключить</button></div>`).join(''):'<p class="hint">Пока никого нет. Добавьте сотрудников выше.</p>';
 }
 $('flt').oninput=render;
 $('showc').onclick=()=>{S.show=!S.show;$('showc').textContent=S.show?'Скрыть коды':'Показать коды';render()};
-$('copyl').onclick=()=>{const t=(S.users||[]).map(u=>u.name+' — '+S.codes[u.id]).join('\n');navigator.clipboard.writeText(t).then(()=>say('lstmsg','Список скопирован.','ok')).catch(()=>say('lstmsg','Не удалось скопировать.','err'))};
+$('copyl').onclick=()=>{const t=(S.users||[]).map(u=>S.names[u.id]+' — '+S.codes[u.id]).join('\n');navigator.clipboard.writeText(t).then(()=>say('lstmsg','Список скопирован.','ok')).catch(()=>say('lstmsg','Не удалось скопировать.','err'))};
 
 async function fresh(){const x=await loadVault();try{const r=await dec(S.km,x.v.master);if(b64(r)!==b64(S.raw))throw 0}catch(_){S.raw=null;throw new Error('Данные изменились на другом устройстве. Войдите заново.')}return x}
 function parse(text){const res=[];for(let line of text.split(/\r?\n/)){line=line.trim();if(!line)continue;let m=line.match(/^([^\s;,—–]+)\s*(?:[—–;,\t]|\s-\s|\s)\s*(.+)$/);if(!m)res.push({err:line});else res.push({code:m[1],name:m[2].trim()})}return res}
@@ -208,7 +211,7 @@ $('addbtn').onclick=async()=>{
   const seen=new Set();const dup=[];for(const r of rows){const n=normCode(r.code);if(have.has(n)||seen.has(n))dup.push(r.code);seen.add(n)}
   if(dup.length)throw new Error('Такие коды уже есть: '+dup.join(', '));
   let i=0;for(const r of rows){i++;say('addmsg',`Шифрую ${i} из ${rows.length}…`);const kc=await derive(r.code,x.v.su,x.v.iter);
-   x.v.users.push({id:b64(rnd(6)).replace(/[+/=]/g,'x'),name:r.name,added:new Date().toISOString(),w:await enc(kc,S.raw),c:await enc(S.km,te.encode(r.code.trim()))})}
+   x.v.users.push({id:b64(rnd(6)).replace(/[+/=]/g,'x'),n:await enc(S.km,te.encode(r.name)),added:new Date().toISOString(),w:await enc(kc,S.raw),c:await enc(S.km,te.encode(r.code.trim()))})}
   say('addmsg','Публикую…');await saveVault(x.v,x.sha,'Добавлены сотрудники: '+rows.length);
   const weak=rows.filter(r=>normCode(r.code).length<8);
   $('add').value='';await refresh();
@@ -220,8 +223,8 @@ $('list').onclick=async e=>{
  const b=e.target.closest('[data-off]');if(!b)return;const id=b.dataset.off;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно отключить?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Отключить'}},4000);return}
  b.disabled=true;
- try{const x=await fresh();const u=x.v.users.find(u=>u.id===id);x.v.users=x.v.users.filter(u=>u.id!==id);
-  await saveVault(x.v,x.sha,'Отключён сотрудник');await refresh();say('lstmsg',`${u?u.name:'Сотрудник'} отключён. Код перестанет работать через 1–2 минуты.`,'ok')}
+ try{const x=await fresh();const who=S.names[id];x.v.users=x.v.users.filter(u=>u.id!==id);
+  await saveVault(x.v,x.sha,'Отключён сотрудник');await refresh();say('lstmsg',`${who||'Сотрудник'} отключён. Код перестанет работать через 1–2 минуты.`,'ok')}
  catch(e){say('lstmsg',e.message,'err');b.disabled=false}
 };
 
@@ -235,8 +238,9 @@ $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;try{const t=await ch
 $('rot').onclick=async()=>{const b=$('rot');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно сменить шифр?';return}b.disabled=true;try{await rebuild(null,'Смена шифра');say('mntmsg','Шифр сменён. Все действующие коды работают.','ok')}catch(e){say('mntmsg',e.message,'err')}finally{b.disabled=false;b.dataset.sure='';b.textContent='Сменить шифр'}};
 $('chm').onclick=async()=>{const a=$('nm1').value,c=$('nm2').value;if(a.length<10)return say('mntmsg','Новый мастер-код — минимум 10 символов.','err');if(a!==c)return say('mntmsg','Мастер-коды не совпадают.','err');
  const b=$('chm');b.disabled=true;try{const x=await fresh();const km2=await derive(a,x.v.sm,x.v.iter);x.v.master=await enc(km2,S.raw);
-  for(const u of x.v.users){const code=await dec(S.km,u.c);u.c=await enc(km2,code)}
-  await saveVault(x.v,x.sha,'Смена мастер-кода');S.km=km2;$('nm1').value=$('nm2').value='';say('mntmsg','Мастер-код изменён.','ok')}
+  for(const u of x.v.users){const code=await dec(S.km,u.c);u.c=await enc(km2,code);if(u.n){const n=await dec(S.km,u.n);u.n=await enc(km2,n)}}
+  delete x.v.saved;
+  S.km=km2;await saveVault(x.v,x.sha,'Смена мастер-кода');$('nm1').value=$('nm2').value='';say('mntmsg','Мастер-код изменён.','ok')}
  catch(e){say('mntmsg',e.message,'err')}finally{b.disabled=false}};
 
 route();

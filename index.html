@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Регламенты риэлтора</title>
+<title>Регламенты · Этажи Астана</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -31,6 +31,10 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 </head>
 <body>
 <style>
+.logo{display:flex;align-items:center;gap:10px;font:700 17px Manrope,sans-serif;color:var(--ink);white-space:nowrap}
+.logo i{width:22px;height:22px;border-radius:7px;background:var(--acc);display:block;position:relative;flex:none}
+.logo i::after{content:"";position:absolute;inset:6px;border:2px solid var(--bg);border-radius:50%}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(5vw,16px)}
 #gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px max(5vw,16px)}
 .gcard{width:min(100%,420px)}
 .gcard .logo{margin-bottom:28px}
@@ -39,153 +43,24 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .gcard label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
 #code{width:100%;height:58px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:600 20px Inter,sans-serif;letter-spacing:.04em;padding:0 18px}
 #code:focus{outline:none;border-color:var(--acc);background:var(--bg);box-shadow:0 0 0 5px var(--accsoft)}
-#enter{margin-top:12px;width:100%;height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px Inter,sans-serif}
+#enter{margin-top:12px;width:100%;height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer}
 #enter:disabled{opacity:.6}
 #gerr{min-height:24px;margin:12px 0 0;color:light-dark(#c62828,#ff8a80);font-size:15px}
 .gnote{font-size:14px;color:var(--mute);margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 </style>
 <section id="gate">
 <form class="gcard" id="gform" autocomplete="off">
-<div class="logo"><i></i>Регламенты</div>
+<div class="logo"><i></i>Этажи · Астана</div>
 <h1>Вход для сотрудников</h1>
-<p>Материалы конфиденциальны. Введите код сотрудника, который вам выдал руководитель.</p>
+<p>Регламенты конфиденциальны. Введите код сотрудника, который вам выдал руководитель.</p>
 <label for="code">Код сотрудника</label>
-<input id="code" type="password" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="••••••••" required>
+<input id="code" type="password" autocapitalize="off" spellcheck="false" placeholder="••••••••" required>
 <button id="enter" type="submit">Войти</button>
 <p id="gerr" role="alert"></p>
 <p class="gnote">Нет кода или он перестал подходить — обратитесь к своему руководителю.</p>
 </form>
 </section>
-<div id="app" hidden>
-
-
-<style>
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
-.logo{flex:none;display:flex;align-items:center;gap:10px;font:700 17px Manrope,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
-.logo i{width:22px;height:22px;border-radius:7px;background:var(--acc);display:block;position:relative}
-.logo i::after{content:"";position:absolute;inset:6px 6px 6px 6px;border:2px solid var(--bg);border-radius:50%}
-.logo span{color:var(--mute);font-weight:600}
-.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.nav a{flex:none;padding:8px 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
-.nav a:hover{background:var(--soft);color:var(--ink)}
-.out{flex:none;border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 12px;font-size:14px;color:var(--mute)}
-.out:hover{color:var(--ink);border-color:var(--ink)}
-@media(max-width:600px){.logo span{display:none}.nav a{padding:8px 8px}.nav a:first-child{display:none}}
-</style>
-<header class="top"><div class="wrap">
-<a class="logo" href="#top"><i></i>Регламенты <span>· Этажи Астана</span></a>
-<nav class="nav" id="nav"><a href="#ask">Вопросы</a></nav><button class="out" id="logout" type="button">Выйти</button>
-</div></header>
-
-<style>
-.hero{padding-block:clamp(28px,5vw,64px) 24px}
-.hero h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;max-width:20ch;text-wrap:balance}
-.hero p{color:var(--mute);margin:14px 0 0;max-width:60ch;font-size:17px}
-.search{position:relative;margin-top:clamp(24px,4vw,40px)}
-.search svg{position:absolute;left:22px;top:50%;translate:0 -50%;width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:2;pointer-events:none}
-#q{width:100%;height:68px;border-radius:20px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:500 19px Inter,sans-serif;padding:0 112px 0 58px;transition:border-color .2s,background .2s,box-shadow .2s}
-#q::placeholder{color:var(--mute)}
-#q::-webkit-search-cancel-button{display:none}
-.searching .chips{display:none}
-#q:focus{outline:none;border-color:var(--acc);background:var(--bg);box-shadow:0 0 0 5px var(--accsoft)}
-#clear{position:absolute;right:12px;top:50%;translate:0 -50%;height:44px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:15px}
-#clear:hover{background:var(--line);color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 15px;font-size:14px;line-height:1.3;color:var(--ink);text-align:left}
-.chip:hover{border-color:var(--acc);color:var(--acc)}
-@media(max-width:600px){.chip:nth-child(n+6){display:none}#q{height:58px;font-size:17px;padding:0 90px 0 50px;border-radius:16px}.search svg{left:18px}.chip{font-size:13.5px}}
-</style>
-<section class="hero wrap" id="top">
-<h1>Ответы по регламентам за пару секунд</h1>
-<p>Напишите вопрос своими словами — «сколько фото нужно», «как забрать объект по цене», «скидка пенсионеру». Ответ берётся из действующих регламентов со ссылкой на пункт.</p>
-<form class="search" id="form" role="search" autocomplete="off">
-<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-<input id="q" type="search" placeholder="Задайте вопрос или введите номер пункта, например 4.4.3" aria-label="Вопрос по регламенту">
-<button type="button" id="clear" hidden>Очистить</button>
-</form>
-<div class="chips" id="chips"></div>
-</section>
-
-<style>
-#out{padding-bottom:8px}
-.lbl{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 12px}
-.ans{border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px);background:var(--bg);box-shadow:0 1px 0 var(--line);animation:rise .28s ease-out}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.ans h2{font-size:clamp(22px,2.6vw,28px);font-weight:700;text-wrap:balance}
-.ans .body{margin-top:14px;font-size:17px;max-width:72ch}
-.ans .body p{margin:0 0 10px}
-.ans .body ul{margin:0 0 10px;padding-left:22px}
-.ans .body li{margin:4px 0}
-.ans .body li::marker{color:var(--acc)}
-.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.ref{border:0;background:var(--accsoft);color:var(--acc);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;white-space:nowrap}
-.ref:hover{background:var(--acc);color:var(--bg)}
-.copy{margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--mute)}
-.copy:hover{color:var(--ink);border-color:var(--ink)}
-.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
-.qbtn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.4}
-.qbtn:hover{border-color:var(--acc)}
-.qbtn small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
-.hits{margin-top:34px}
-.hit{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:16px 0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px}
-.hit:hover .ht{color:var(--acc)}
-.hit .hn{font-weight:600;font-size:14px;color:var(--acc);white-space:nowrap}
-.hit .hn small{display:block;color:var(--mute);font-weight:500}
-.hit .ht{font-size:15px;color:var(--ink);line-height:1.55}
-.hit .ht span{display:block;margin-bottom:4px}
-.none{color:var(--mute);font-size:17px;margin:0}
-@media(max-width:600px){.hit{grid-template-columns:minmax(0,1fr);gap:4px}.copy{margin-left:0}}
-</style>
-<section class="wrap" id="out" aria-live="polite"></section>
-
-<style>
-.faq{padding-block:clamp(40px,6vw,72px)}
-.faq h2,.lib h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}
-.faq .sub{color:var(--mute);margin:10px 0 28px}
-.cats{columns:3 300px;column-gap:28px}
-.cat{break-inside:avoid;margin-bottom:26px}
-.cat h3{font-size:17px;font-weight:700;margin-bottom:8px}
-.cat button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 0;font-size:15px;line-height:1.4;color:var(--mute);border-bottom:1px solid var(--line)}
-.cat button:hover{color:var(--acc)}
-</style>
-<section class="faq wrap" id="ask">
-<h2>Частые вопросы</h2>
-<p class="sub">Нажмите на вопрос — откроется ответ с номерами пунктов.</p>
-<div class="cats" id="cats"></div>
-</section>
-
-<style>
-.lib{border-top:1px solid var(--line);padding-block:clamp(40px,6vw,72px)}
-.dochead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:28px}
-.dochead p{margin:8px 0 0;color:var(--mute)}
-.docbody{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start}
-.toc{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 110px);overflow:auto}
-.toc a{color:var(--mute);text-decoration:none;font-size:14px;line-height:1.35;padding:7px 10px;border-radius:9px}
-.toc a:hover{background:var(--soft);color:var(--ink)}
-.sec{margin-bottom:36px}
-.sec h3{font-size:21px;font-weight:700;margin-bottom:6px;scroll-margin-top:80px}
-.cl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:12px 12px 12px 0;border-radius:12px;transition:background .6s}
-.cl a.n{color:var(--acc);font-weight:600;font-size:14px;text-decoration:none;padding-top:2px;text-align:right;white-space:nowrap}
-.cl .t p{margin:0 0 6px;font-size:16px}
-.cl .t ul{margin:0 0 6px;padding-left:20px}
-.cl .t li{margin:3px 0}
-.cl.flash{background:var(--accsoft)}
-@media(max-width:900px){.docbody{grid-template-columns:minmax(0,1fr);gap:16px}.toc{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}.toc a{border:1px solid var(--line)}}
-@media(max-width:600px){.cl{grid-template-columns:44px minmax(0,1fr);gap:10px}.dochead{grid-template-columns:minmax(0,1fr)}}
-</style>
-<div id="lib"></div>
-
-<style>
-footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute);font-size:14px}
-footer p{margin:0 0 6px;max-width:80ch}
-</style>
-<footer class="wrap">
-<p id="src"></p>
-<p>Если ответа нет или ситуация спорная — обратитесь к своему МОП/РОП. Вопросы, которых нет в регламентах, решает Комитет по спорным ситуациям.</p>
-<p>Материалы конфиденциальны и предназначены только для сотрудников. Не пересылайте код доступа и текст регламентов третьим лицам.</p>
-</footer>
-</div>
+<div id="app" hidden></div>
 <script>
 {
 const te=new TextEncoder(),td=new TextDecoder();
@@ -197,113 +72,40 @@ async function enc(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12)
 async function dec(key,o){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct)))}
 const importRaw=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let store=null;try{store=window.localStorage}catch(_){}
 const KEY='rg_code';
 const saved=()=>{try{return store&&store.getItem(KEY)}catch(_){return null}};
 const remember=c=>{try{store&&store.setItem(KEY,c)}catch(_){}};
 const forget=()=>{try{store&&store.removeItem(KEY)}catch(_){}};
-
 async function unlock(code){
  const r=await fetch('vault.json?t='+Date.now(),{cache:'no-store'});
  if(!r.ok)throw new Error('nofile');
- const v=await r.json();
- const kc=await derive(code,v.su,v.iter);
- let raw=null;
+ const v=await r.json();const kc=await derive(code,v.su,v.iter);let raw=null;
  for(const u of v.users){try{raw=await dec(kc,u.w);break}catch(_){}}
  if(!raw)throw new Error('bad');
- const K=await importRaw(raw);
- return JSON.parse(td.decode(await dec(K,v.data)));
+ return JSON.parse(td.decode(await dec(await importRaw(raw),v.data)));
 }
-const gform=$('gform'),codeI=$('code'),btn=$('enter'),gerr=$('gerr');
+const onLogout=()=>{forget();location.hash='';location.reload()};
+function boot(data){
+ if(!data.app)throw new Error('old');
+ const st=document.createElement('style');st.textContent=data.app.css;document.head.appendChild(st);
+ const app=$('app');app.innerHTML=data.app.html;$('gate').hidden=true;app.hidden=false;
+ new Function('DATA','onLogout',data.app.js)(data,onLogout);
+}
+const form=$('gform'),codeI=$('code'),btn=$('enter'),gerr=$('gerr');
 async function tryCode(code,silent){
  btn.disabled=true;btn.textContent='Проверяем код…';gerr.textContent='';
- try{const data=await unlock(code);remember(code);$('gate').hidden=true;$('app').hidden=false;start(data);if(location.hash)setTimeout(fromHashRef,60)}
- catch(e){forget();if(!silent)gerr.textContent=e.message==='nofile'?'Сайт сейчас обновляется. Попробуйте через пару минут.':'Код не подходит. Проверьте его или обратитесь к руководителю.';codeI.focus()}
- finally{btn.disabled=false;btn.textContent='Войти'}
+ let data;
+ try{data=await unlock(code)}
+ catch(e){forget();if(!silent)gerr.textContent=e.message==='nofile'?'Сайт обновляется. Попробуйте через пару минут.':'Код не подходит. Проверьте его или обратитесь к руководителю.';btn.disabled=false;btn.textContent='Войти';codeI.focus();return}
+ remember(code);
+ try{boot(data)}catch(e){gerr.textContent='Сайт обновляется. Попробуйте через пару минут.';console.error(e)}
+ btn.disabled=false;btn.textContent='Войти';
 }
-gform.addEventListener('submit',e=>{e.preventDefault();if(codeI.value.trim())tryCode(codeI.value,false)});
-$('logout').addEventListener('click',()=>{forget();location.hash='';location.reload()});
-let fromHashRef=()=>{};
+form.addEventListener('submit',e=>{e.preventDefault();if(codeI.value.trim())tryCode(codeI.value,false)});
 const s0=saved();if(s0)tryCode(s0,true);else codeI.focus();
-
-function start(DATA){
-const DOCS=DATA.docs,QA=DATA.qa;
-const META={};for(const d of DOCS)META[d.k]=d;
-$('src').textContent='Источник — действующие регламенты офиса в Астане: '+DOCS.map(d=>d.title.replace('Регламент ','').replace(/^по /,'')).join('; ')+(DATA.updated?'. Обновлено '+DATA.updated.split('-').reverse().join('.')+'.':'.');
-$('nav').insertAdjacentHTML('beforeend',DOCS.map(d=>`<a href="#doc-${esc(d.k)}">${esc(d.short)}</a>`).join(''));
-
-const CL=[];const BYKEY={};
-for(const d of DOCS)for(const s of d.sections)for(const c of s.clauses){const o={key:d.k+':'+c.id,k:d.k,id:c.id,sec:s.n,stitle:s.title,lines:c.text};CL.push(o);BYKEY[o.key]=o}
-const anchor=key=>key.replace(':','-').replace(/\./g,'-');
-const refLabel=key=>{const c=BYKEY[key];if(!c)return key;const d=META[c.k];const isSec=!c.id.includes('.')&&d.numbered;return d.short+' · '+(isSec?'разд. ':'п. ')+c.id};
-
-const STOP=new Set('и в во на по с со к ко о об от до за из у а но или ли же бы не ни что чего как какой какая какое какие каков сколько когда где куда кто чем если можно нужно надо мне меня мой моя мои моё я ты вы он она они оно это этот эта эти то тот так для при про над под без через уже еще есть быть будет был была было делать сделать ли ему ей их нас вас его её ее чтобы этого будут могу может'.split(' '));
-const SUF=['иями','ями','ами','ого','его','ому','ему','ыми','ими','ией','ешь','ой','ей','ий','ый','ая','яя','ое','ее','ые','ие','ов','ев','ам','ям','ах','ях','ом','ем','ою','ею','ую','юю','ть','ти','ет','ут','ют','ит','ят','ал','ял','ил','ла','ло','ли','ся','сь','а','я','о','е','и','ы','у','ю','ь','й'];
-const norm=s=>s.toLowerCase().replace(/ё/g,'е');
-function stem(w){if(/\d/.test(w))return w;if(w.endsWith('ся')||w.endsWith('сь'))w=w.slice(0,-2);for(const s of SUF){if(w.length-s.length>=4&&w.endsWith(s))return w.slice(0,-s.length)}return w}
-const words=s=>norm(s).match(/[a-zа-я0-9]+(?:[.\-][a-zа-я0-9]+)*/g)||[];
-const toks=s=>words(s).filter(w=>!STOP.has(w)&&(w.length>1||/\d/.test(w))).map(stem);
-function same(a,b){if(a===b)return true;if(/\d/.test(a)||/\d/.test(b))return false;let i=0;const n=Math.min(a.length,b.length);while(i<n&&a[i]===b[i])i++;return i>=4&&i>=Math.max(4,.75*n)}
-const SYN=[['дубл','совпадени','одинаков'],['перевод','перевест','переведен','забра','передач','переда'],['фото','фотографи','снимк'],['описани','текст'],['удал','удалени','снят'],['приостанов','приостановлен','пауз'],['показ','просмотр'],['эксклюзив','эксклюзивн'],['собственник','владельц','владел','хозяин'],['техпаспорт','паспорт'],['уволь','увольнени','уволен'],['штраф','удержани','демотиваци','санкци','наказани'],['скидк','льгот'],['цен','стоимост','дешевл'],['звон','позвон','дозвон','трубк'],['компенсаци','процент'],['заявк','обращени'],['агентств','ан'],['адрес','улиц','2гис','2gis'],['договор','эксклюзив','двоу'],['комисси','касс'],['пенсионер','ветеран','инвалид','многодетн','льгот'],['ипотек','наличн','оплат'],['юрист','юридическ','юд','юрдепартамент']];
-function expand(t){const out=[[t,1]];for(const g of SYN){if(g.some(x=>same(x,t)))for(const x of g)if(!same(x,t))out.push([x,.6])}return out}
-const QI=QA.map((e,i)=>({i,e,f:[[toks(e.q),3],[toks(e.k),2.4],[toks(e.a.join(' ')),1]]}));
-const CI=CL.map(c=>({c,f:[[toks(c.stitle),1.2],[toks(c.lines.join(' ')),1]],lt:c.lines.map(toks)}));
-function bestIn(fields,alts){let b=0;for(const[ts,w]of fields)for(const[a,aw]of alts){if(w*aw<=b)continue;if(ts.some(t=>same(t,a)))b=w*aw}return b}
-function search(raw){
- const qt=[...new Set(toks(raw))];if(!qt.length)return null;
- const ex=qt.map(expand);const N=QI.length+CI.length;
- const idf=ex.map(alts=>{let df=0;for(const x of QI)if(bestIn(x.f,alts))df++;for(const x of CI)if(bestIn(x.f,alts))df++;return Math.log(1+N/(1+df))});
- const tot=idf.reduce((a,b)=>a+b,0);
- const rank=list=>list.map(x=>{let s=0,hit=0;ex.forEach((alts,j)=>{const b=bestIn(x.f,alts);if(b){s+=b*idf[j];hit+=idf[j]}});return{x,s,cov:hit/tot}}).filter(r=>r.s>0).sort((a,b)=>b.s*(.4+b.cov)-a.s*(.4+a.cov));
- return{qt,ex,qa:rank(QI),cl:rank(CI)};
-}
-function hl(line,ex){return line.replace(/[A-Za-zА-Яа-яЁё0-9]+/g,w=>{const s=stem(norm(w));if(w.length>1&&!STOP.has(norm(w))&&ex.some(alts=>alts.some(([a])=>same(a,s))))return'\u0001'+w+'\u0002';return w})}
-const hlEsc=(line,ex)=>esc(hl(line,ex)).replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
-
-function lines2html(lines,ex){let h='',ul=false;for(const l of lines){const li=/^[-*•]\s+/.test(l);const t=l.replace(/^[-*•]\s+/,'');const x=ex?hlEsc(t,ex):esc(t);if(li){if(!ul){h+='<ul>';ul=true}h+='<li>'+x+'</li>'}else{if(ul){h+='</ul>';ul=false}h+='<p>'+x+'</p>'}}return h+(ul?'</ul>':'')}
-const refs=r=>r.map(k=>`<button class="ref" data-go="${esc(k)}">${esc(refLabel(k))}</button>`).join('');
-function answerCard(e){return`<article class="ans"><h2>${esc(e.q)}</h2><div class="body">${lines2html(e.a)}</div><div class="foot">${refs(e.r)}<button class="copy" data-copy="${QA.indexOf(e)}">Скопировать ответ</button></div></article>`}
-function clauseCard(c,ex){return`<article class="ans"><h2>${esc(refLabel(c.key))}</h2><p class="lbl" style="margin:8px 0 0">${esc(c.sec+'. '+c.stitle)}</p><div class="body">${lines2html(c.lines,ex)}</div><div class="foot"><button class="ref" data-go="${esc(c.key)}">Открыть в регламенте</button></div></article>`}
-function snippet(x,ex){const sc=x.lt.map((ts,i)=>({i,s:ex.reduce((a,alts)=>a+(alts.some(([t])=>ts.some(u=>same(u,t)))?1:0),0)}));const top=sc.filter(o=>o.s).sort((a,b)=>b.s-a.s).slice(0,2).sort((a,b)=>a.i-b.i);const use=top.length?top:[{i:0}];return use.map(o=>{let l=x.c.lines[o.i].replace(/^[-*•]\s+/,'');if(l.length>260)l=l.slice(0,250).replace(/\s\S*$/,'')+'…';return'<span>'+hlEsc(l,ex)+'</span>'}).join('')}
-
-const out=$('out'),q=$('q'),clear=$('clear'),top=$('top');
-function show(raw){
- clear.hidden=!raw.trim();top.classList.toggle('searching',!!raw.trim());
- if(!raw.trim()){out.innerHTML='';return}
- const idm=raw.trim().match(/^(?:п\.?\s*)?(\d{1,2}(?:\.\d{1,2}){1,2})\.?$/i);
- if(idm){const hits=DOCS.map(d=>BYKEY[d.k+':'+idm[1]]).filter(Boolean);if(hits.length){out.innerHTML='<p class="lbl">Пункт регламента</p>'+hits.map(c=>clauseCard(c,null)).join('<div style="height:14px"></div>');return}}
- const r=search(raw);if(!r){out.innerHTML='';return}
- let h='';const t0=r.qa[0];const good=t0&&t0.cov>=.5&&t0.s>=3;
- if(good){h+='<p class="lbl">Ответ по регламенту</p>'+answerCard(t0.x.e);const more=r.qa.slice(1,5).filter(o=>o.cov>=.34);if(more.length)h+='<p class="lbl" style="margin-top:26px">Похожие вопросы</p><div class="more">'+more.map(o=>`<button class="qbtn" data-q="${o.x.i}">${esc(o.x.e.q)}<small>${esc(o.x.e.c)}</small></button>`).join('')+'</div>'}
- const cls=r.cl.filter(o=>o.cov>=(good?.5:.34)).slice(0,good?4:8);
- if(!good&&cls.length){h+='<p class="lbl">Готового ответа нет — вот что сказано в регламентах</p>'+clauseCard(cls[0].x.c,r.ex);cls.shift()}
- if(cls.length)h+='<div class="hits"><p class="lbl">'+(good?'В тексте регламентов':'Ещё пункты по теме')+'</p>'+cls.map(o=>`<button class="hit" data-go="${esc(o.x.c.key)}"><span class="hn">${esc(refLabel(o.x.c.key))}<small>${esc(o.x.c.stitle)}</small></span><span class="ht">${snippet(o.x,r.ex)}</span></button>`).join('')+'</div>';
- if(!h)h='<p class="none">Ничего не нашлось. Попробуйте другими словами — например, «дубль», «компенсация», «показ», «эксклюзив» — или выберите вопрос из списка ниже.</p>';
- out.innerHTML=h;
-}
-let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>show(q.value),140)});
-$('form').addEventListener('submit',e=>{e.preventDefault();show(q.value);out.scrollIntoView({block:'start'})});
-clear.addEventListener('click',()=>{q.value='';show('');q.focus()});
-function ask(i){const e=QA[i];q.value=e.q;clear.hidden=false;top.classList.add('searching');out.innerHTML='<p class="lbl">Ответ по регламенту</p>'+answerCard(e);const rel=QA.map((x,j)=>({x,j})).filter(o=>o.j!==i&&o.x.c===e.c).slice(0,4);if(rel.length)out.innerHTML+='<p class="lbl" style="margin-top:26px">Ещё по теме «'+esc(e.c)+'»</p><div class="more">'+rel.map(o=>`<button class="qbtn" data-q="${o.j}">${esc(o.x.q)}</button>`).join('')+'</div>';top.scrollIntoView({block:'start'})}
-
-const POP=['Сколько фотографий','Какой длины','Как забрать объект по цене','Какой размер компенсации','Два одинаковых','Когда объект переводить','Риэлтор продавца не отвечает','Какие скидки'].map(s=>QA.findIndex(e=>e.q.startsWith(s))).filter(i=>i>=0);
-$('chips').innerHTML=POP.map(i=>`<button class="chip" data-q="${i}">${esc(QA[i].q)}</button>`).join('');
-const cats=[...new Set(QA.map(e=>e.c))];
-$('cats').innerHTML=cats.map(c=>`<div class="cat"><h3>${esc(c)}</h3>${QA.map((e,i)=>e.c===c?`<button data-q="${i}">${esc(e.q)}</button>`:'').join('')}</div>`).join('');
-
-$('lib').innerHTML=DOCS.map(d=>{const k=esc(d.k),multi=d.sections.length>1;return`<section class="lib wrap" id="doc-${k}"><div class="dochead"><div><h2>${esc(d.title)}</h2><p>${esc(d.ed||'')}</p></div></div><div class="docbody"><nav class="toc" aria-label="Содержание">${multi?d.sections.map(s=>`<a href="#sec-${k}-${esc(s.n)}">${esc(s.n+'. '+s.title)}</a>`).join(''):''}</nav><div>${d.sections.map(s=>`<div class="sec"><h3 id="sec-${k}-${esc(s.n)}">${multi?esc(s.n+'. '):''}${esc(s.title)}</h3>${s.clauses.map(c=>{const key=d.k+':'+c.id;return`<div class="cl" id="${esc(anchor(key))}"><a class="n" href="#${esc(anchor(key))}">${esc(c.id.includes('.')||!d.numbered?c.id:'')}</a><div class="t">${lines2html(c.text)}</div></div>`}).join('')}</div>`).join('')}</div></div></section>`}).join('');
-
-function go(key){const el=document.getElementById(anchor(key));if(!el)return;el.scrollIntoView({block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2400);try{history.replaceState(null,'','#'+anchor(key))}catch(_){}}
-document.addEventListener('click',ev=>{
- const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}
- const b=ev.target.closest('[data-q]');if(b){ask(+b.dataset.q);return}
- const c=ev.target.closest('[data-copy]');if(c){const e=QA[+c.dataset.copy];const txt=e.q+'\n\n'+e.a.join('\n')+'\n\nОснование: '+e.r.map(refLabel).join(', ');navigator.clipboard.writeText(txt).then(()=>{c.textContent='Скопировано';setTimeout(()=>c.textContent='Скопировать ответ',1600)}).catch(()=>{c.textContent='Не удалось скопировать'})}
-});
-fromHashRef=()=>{const h=location.hash.slice(1);const m=h.match(/^([a-z])-([\d-]+)$/);if(m){const key=m[1]+':'+m[2].replace(/-/g,'.');if(BYKEY[key])go(key)}};
-window.addEventListener('hashchange',fromHashRef);
-}
 }
 </script>
 </body>
