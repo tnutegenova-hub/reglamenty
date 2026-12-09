@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админка регламентов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d12);--ink:light-dark(#0f1115,#eceef3);--mute:light-dark(#5d6370,#9aa0ad);--line:light-dark(#e7e8ec,#22252f);--soft:light-dark(#f4f5f8,#151821);--acc:light-dark(#2b3cff,#8592ff);--accsoft:light-dark(#eceeff,#1b1f3d);--bad:light-dark(#c62828,#ff8a80);--ok:light-dark(#1b7f3b,#7bd88f);--warn:light-dark(#8a5a00,#ffd27a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4vw,38px);font-weight:800}
+h2{font-size:21px;font-weight:700;margin-bottom:6px}
+.top{display:flex;align-items:center;gap:12px;height:60px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px Manrope,sans-serif}
+.logo i{width:22px;height:22px;border-radius:7px;background:var(--acc);display:block}
+.top .sp{margin-left:auto}
+.card{border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+.card p.d{color:var(--mute);margin:4px 0 16px;font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input[type=text],input[type=password],textarea{width:100%;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;font:16px Inter,sans-serif;padding:12px 14px}
+textarea{min-height:120px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+input:focus,textarea:focus{outline:none;border-color:var(--acc);background:var(--bg)}
+button{font:600 15px Inter,sans-serif;cursor:pointer;border-radius:12px;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.dng{color:var(--bad)}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.msg{margin:12px 0 0;font-size:15px;min-height:1px}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}.msg.warn{color:var(--warn)}
+.list{margin-top:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.it .nm{font-weight:600}
+.it .meta{color:var(--mute);font-size:13px}
+.it code{font:600 15px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.cnt{color:var(--mute);font-size:14px}
+details.card summary{cursor:pointer;font:700 17px Manrope,sans-serif;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"＋";float:right;color:var(--mute)}
+details[open].card summary::after{content:"－"}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+.hint ol{margin:6px 0 0;padding-left:20px}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr) auto}.it code{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo"><i></i>Админка регламентов</div><span class="sp"></span><button id="lock" hidden>Выйти</button></header>
+
+<details class="card" id="ghc">
+<summary>Подключение к GitHub</summary>
+<p class="d">Нужно один раз на этом устройстве. Ключ хранится только в этом браузере.</p>
+<label for="repo">Репозиторий</label>
+<input id="repo" type="text" value="tnutegenova-hub/reglamenty" autocomplete="off">
+<label for="tok">Ключ доступа GitHub (token)</label>
+<input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
+<div class="row"><button class="pri" id="savegh">Сохранить</button><button id="forgetgh">Удалить ключ с устройства</button></div>
+<p class="msg" id="ghmsg"></p>
+</details>
+
+<section class="card" id="setup" hidden>
+<h2>Первичная настройка</h2>
+<p class="d">Придумайте мастер-код — он нужен только вам для входа в админку. Минимум 10 символов. Если его забыть, восстановить нельзя.</p>
+<label for="m1">Мастер-код</label><input id="m1" type="password" autocomplete="new-password">
+<label for="m2">Повторите мастер-код</label><input id="m2" type="password" autocomplete="new-password">
+<label for="f0">Файл регламентов (data.json от Claude)</label><input id="f0" type="file" accept=".json,application/json">
+<div class="row"><button class="pri" id="dosetup">Зашифровать и опубликовать</button></div>
+<p class="msg" id="setmsg"></p>
+</section>
+
+<section class="card" id="login" hidden>
+<h2>Вход в админку</h2>
+<p class="d">Введите мастер-код.</p>
+<form id="lform"><input id="mc" type="password" autocomplete="current-password"><div class="row"><button class="pri" type="submit" id="lbtn">Войти</button></div></form>
+<p class="msg" id="lmsg"></p>
+</section>
+
+<div id="panel" hidden>
+<section class="card">
+<h2>Добавить сотрудников</h2>
+<p class="d">По одному на строку: код сотрудника, затем ФИО. Например: <b>A7K29Q4M — Иванова Анна</b>. Можно вставить сразу весь список.</p>
+<textarea id="add" placeholder="A7K29Q4M — Иванова Анна&#10;B3X81P0L — Сериков Ержан"></textarea>
+<div class="row"><button class="pri" id="addbtn">Добавить и опубликовать</button></div>
+<p class="msg" id="addmsg"></p>
+</section>
+
+<section class="card">
+<div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Сотрудники с доступом</h2><span class="cnt" id="cnt"></span></div>
+<div class="row"><input id="flt" type="text" placeholder="Поиск по ФИО или коду" style="flex:1 1 220px"><button id="showc">Показать коды</button><button id="copyl">Скопировать список</button></div>
+<div class="list" id="list"></div>
+<p class="msg" id="lstmsg"></p>
+</section>
+
+<details class="card">
+<summary>Обслуживание</summary>
+<label>Обновить регламенты</label>
+<p class="hint">Выберите новый файл data.json, который подготовил Claude. Все коды сотрудников продолжат работать.</p>
+<div class="row" style="margin-top:6px"><input id="f1" type="file" accept=".json,application/json"><button id="upd">Загрузить</button></div>
+<label style="margin-top:22px">Сменить шифр</label>
+<p class="hint">Нужно, если отключили сотрудника, который мог сохранить регламенты у себя. Перешифрует всё, действующие коды продолжат работать.</p>
+<div class="row" style="margin-top:6px"><button id="rot">Сменить шифр</button></div>
+<label style="margin-top:22px" for="nm1">Сменить мастер-код</label>
+<input id="nm1" type="password" placeholder="Новый мастер-код" autocomplete="new-password">
+<div class="row"><input id="nm2" type="password" placeholder="Повторите" autocomplete="new-password" style="flex:1 1 200px"><button id="chm">Сменить</button></div>
+<p class="msg" id="mntmsg"></p>
+</details>
+</div>
+<p class="hint" style="margin:28px 0 40px">Изменения появляются на сайте через 1–2 минуты после публикации.</p>
+</div>
+
+<script>
+{
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s.replace(/\s+/g,'')),c=>c.charCodeAt(0));
+const normCode=c=>String(c).trim().replace(/\s+/g,'').toLowerCase();
+async function derive(code,saltB64,iter){const base=await crypto.subtle.importKey('raw',te.encode(normCode(code)),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(saltB64),iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));return{iv:b64(iv),ct:b64(ct)}}
+async function dec(key,o){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct)))}
+const importRaw=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st=null;try{st=window.localStorage}catch(_){}
+const get=k=>{try{return st&&st.getItem(k)}catch(_){return null}},put=(k,v)=>{try{st&&st.setItem(k,v)}catch(_){}},del=k=>{try{st&&st.removeItem(k)}catch(_){}};
+const ITER=310000,PATH='vault.json';
+const say=(id,t,cls)=>{const e=$(id);e.textContent=t;e.className='msg'+(cls?' '+cls:'')};
+let S={raw:null,km:null,codes:{},show:false};
+
+$('repo').value=get('rg_repo')||$('repo').value;
+const tokv=get('rg_token');if(tokv)$('tok').placeholder='Ключ сохранён на этом устройстве';
+const repo=()=>$('repo').value.trim();
+const token=()=>get('rg_token');
+
+async function api(method,body){
+ const r=await fetch(`https://api.github.com/repos/${repo()}/contents/${PATH}`+(method==='GET'?'?ref=main&t='+Date.now():''),{method,headers:{'Authorization':'Bearer '+token(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ if(method==='GET'&&r.status===404)return null;
+ if(!r.ok){const t=await r.text();throw new Error(r.status===401?'Ключ GitHub не подходит или истёк':r.status===409||r.status===422?'Файл изменился, обновите страницу и повторите':('GitHub: '+r.status+' '+t.slice(0,120)))}
+ return r.json();
+}
+async function loadVault(){const j=await api('GET');if(!j)return null;return{v:JSON.parse(td.decode(unb64(j.content))),sha:j.sha}}
+async function saveVault(v,sha,msg){v.saved=new Date().toISOString();await api('PUT',{message:msg,content:b64(te.encode(JSON.stringify(v))),sha:sha||undefined,branch:'main'})}
+
+async function route(){
+ ['setup','login','panel'].forEach(i=>$(i).hidden=true);$('lock').hidden=true;
+ if(!token()){$('ghc').open=true;say('ghmsg','Сначала сохраните ключ доступа GitHub.','warn');return}
+ try{const x=await loadVault();if(!x){$('setup').hidden=false;return}
+  if(S.raw){await refresh(x);$('panel').hidden=false;$('lock').hidden=false}else{$('login').hidden=false;$('mc').focus()}}
+ catch(e){$('ghc').open=true;say('ghmsg',e.message,'err')}
+}
+$('savegh').onclick=()=>{const t=$('tok').value.trim();put('rg_repo',repo());if(t){put('rg_token',t);$('tok').value='';$('tok').placeholder='Ключ сохранён на этом устройстве'}say('ghmsg','Сохранено.','ok');$('ghc').open=false;route()};
+$('forgetgh').onclick=()=>{del('rg_token');$('tok').placeholder='github_pat_…';say('ghmsg','Ключ удалён с этого устройства.','ok');route()};
+
+const readFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsText(f,'utf-8')});
+async function checkData(f){if(!f)throw new Error('Выберите файл data.json');const t=await readFile(f);let j;try{j=JSON.parse(t)}catch(_){throw new Error('Файл не похож на data.json')}if(!Array.isArray(j.docs)||!Array.isArray(j.qa))throw new Error('В файле нет регламентов');return t}
+
+$('dosetup').onclick=async()=>{
+ const a=$('m1').value,b=$('m2').value;
+ if(a.length<10)return say('setmsg','Мастер-код должен быть не короче 10 символов.','err');
+ if(a!==b)return say('setmsg','Мастер-коды не совпадают.','err');
+ const btn=$('dosetup');btn.disabled=true;
+ try{const text=await checkData($('f0').files[0]);say('setmsg','Шифрую…');
+  const raw=rnd(32),K=await importRaw(raw);const v={v:1,iter:ITER,su:b64(rnd(16)),sm:b64(rnd(16)),users:[]};
+  const km=await derive(a,v.sm,ITER);v.master=await enc(km,raw);v.data=await enc(K,te.encode(text));
+  const ex=await loadVault();if(ex)throw new Error('Настройка уже сделана. Обновите страницу.');
+  await saveVault(v,null,'Первичная настройка');S.raw=raw;S.km=km;$('m1').value=$('m2').value='';$('f0').value='';
+  say('setmsg','Готово.','ok');route()}
+ catch(e){say('setmsg',e.message,'err')}finally{btn.disabled=false}
+};
+
+$('lform').onsubmit=async e=>{e.preventDefault();const b=$('lbtn');b.disabled=true;say('lmsg','Проверяю…');
+ try{const x=await loadVault();const km=await derive($('mc').value,x.v.sm,x.v.iter);let raw;try{raw=await dec(km,x.v.master)}catch(_){throw new Error('Мастер-код не подходит.')}
+  S.raw=raw;S.km=km;$('mc').value='';say('lmsg','');route()}
+ catch(e){say('lmsg',e.message,'err')}finally{b.disabled=false}};
+$('lock').onclick=()=>{S={raw:null,km:null,codes:{},show:false};route()};
+
+async function refresh(x){
+ x=x||await loadVault();S.codes={};
+ for(const u of x.v.users){try{S.codes[u.id]=td.decode(await dec(S.km,u.c))}catch(_){S.codes[u.id]='?'}}
+ S.users=x.v.users;render();
+}
+const fmtD=s=>{try{return new Date(s).toLocaleDateString('ru-RU')}catch(_){return''}};
+function render(){
+ const f=$('flt').value.trim().toLowerCase();
+ const list=(S.users||[]).filter(u=>!f||u.name.toLowerCase().includes(f)||(S.codes[u.id]||'').toLowerCase().includes(f)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+ $('cnt').textContent=(S.users||[]).length+' чел.';
+ $('list').innerHTML=list.length?list.map(u=>`<div class="it" data-id="${esc(u.id)}"><div><div class="nm">${esc(u.name)}</div><div class="meta">Добавлен ${esc(fmtD(u.added))}</div></div><code>${S.show?esc(S.codes[u.id]):'••••••'}</code><button class="dng" data-off="${esc(u.id)}">Отключить</button></div>`).join(''):'<p class="hint">Пока никого нет. Добавьте сотрудников выше.</p>';
+}
+$('flt').oninput=render;
+$('showc').onclick=()=>{S.show=!S.show;$('showc').textContent=S.show?'Скрыть коды':'Показать коды';render()};
+$('copyl').onclick=()=>{const t=(S.users||[]).map(u=>u.name+' — '+S.codes[u.id]).join('\n');navigator.clipboard.writeText(t).then(()=>say('lstmsg','Список скопирован.','ok')).catch(()=>say('lstmsg','Не удалось скопировать.','err'))};
+
+async function fresh(){const x=await loadVault();try{const r=await dec(S.km,x.v.master);if(b64(r)!==b64(S.raw))throw 0}catch(_){S.raw=null;throw new Error('Данные изменились на другом устройстве. Войдите заново.')}return x}
+function parse(text){const res=[];for(let line of text.split(/\r?\n/)){line=line.trim();if(!line)continue;let m=line.match(/^([^\s;,—–]+)\s*(?:[—–;,\t]|\s-\s|\s)\s*(.+)$/);if(!m)res.push({err:line});else res.push({code:m[1],name:m[2].trim()})}return res}
+
+$('addbtn').onclick=async()=>{
+ const rows=parse($('add').value);if(!rows.length)return say('addmsg','Впишите хотя бы одну строку.','err');
+ const bad=rows.filter(r=>r.err);if(bad.length)return say('addmsg','Не понял строку: «'+bad[0].err+'». Нужно: код — ФИО.','err');
+ const btn=$('addbtn');btn.disabled=true;
+ try{const x=await fresh();const have=new Set();for(const u of x.v.users){try{have.add(normCode(td.decode(await dec(S.km,u.c))))}catch(_){}}
+  const seen=new Set();const dup=[];for(const r of rows){const n=normCode(r.code);if(have.has(n)||seen.has(n))dup.push(r.code);seen.add(n)}
+  if(dup.length)throw new Error('Такие коды уже есть: '+dup.join(', '));
+  let i=0;for(const r of rows){i++;say('addmsg',`Шифрую ${i} из ${rows.length}…`);const kc=await derive(r.code,x.v.su,x.v.iter);
+   x.v.users.push({id:b64(rnd(6)).replace(/[+/=]/g,'x'),name:r.name,added:new Date().toISOString(),w:await enc(kc,S.raw),c:await enc(S.km,te.encode(r.code.trim()))})}
+  say('addmsg','Публикую…');await saveVault(x.v,x.sha,'Добавлены сотрудники: '+rows.length);
+  const weak=rows.filter(r=>normCode(r.code).length<8);
+  $('add').value='';await refresh();
+  say('addmsg',`Добавлено: ${rows.length}. Коды заработают через 1–2 минуты.`+(weak.length?` Внимание: ${weak.length} код(а) короче 8 символов — их легче подобрать.`:''),weak.length?'warn':'ok')}
+ catch(e){say('addmsg',e.message,'err')}finally{btn.disabled=false}
+};
+
+$('list').onclick=async e=>{
+ const b=e.target.closest('[data-off]');if(!b)return;const id=b.dataset.off;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно отключить?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Отключить'}},4000);return}
+ b.disabled=true;
+ try{const x=await fresh();const u=x.v.users.find(u=>u.id===id);x.v.users=x.v.users.filter(u=>u.id!==id);
+  await saveVault(x.v,x.sha,'Отключён сотрудник');await refresh();say('lstmsg',`${u?u.name:'Сотрудник'} отключён. Код перестанет работать через 1–2 минуты.`,'ok')}
+ catch(e){say('lstmsg',e.message,'err');b.disabled=false}
+};
+
+async function rebuild(newText,msg){
+ const x=await fresh();const K0=await importRaw(S.raw);const text=newText||td.decode(await dec(K0,x.v.data));
+ const raw=rnd(32),K=await importRaw(raw);x.v.data=await enc(K,te.encode(text));x.v.master=await enc(S.km,raw);
+ let i=0;for(const u of x.v.users){i++;say('mntmsg',`Перешифровываю ${i} из ${x.v.users.length}…`);const code=td.decode(await dec(S.km,u.c));const kc=await derive(code,x.v.su,x.v.iter);u.w=await enc(kc,raw)}
+ say('mntmsg','Публикую…');await saveVault(x.v,x.sha,msg);S.raw=raw;await refresh();
+}
+$('upd').onclick=async()=>{const b=$('upd');b.disabled=true;try{const t=await checkData($('f1').files[0]);await rebuild(t,'Обновлены регламенты');$('f1').value='';say('mntmsg','Регламенты обновлены. На сайте — через 1–2 минуты.','ok')}catch(e){say('mntmsg',e.message,'err')}finally{b.disabled=false}};
+$('rot').onclick=async()=>{const b=$('rot');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно сменить шифр?';return}b.disabled=true;try{await rebuild(null,'Смена шифра');say('mntmsg','Шифр сменён. Все действующие коды работают.','ok')}catch(e){say('mntmsg',e.message,'err')}finally{b.disabled=false;b.dataset.sure='';b.textContent='Сменить шифр'}};
+$('chm').onclick=async()=>{const a=$('nm1').value,c=$('nm2').value;if(a.length<10)return say('mntmsg','Новый мастер-код — минимум 10 символов.','err');if(a!==c)return say('mntmsg','Мастер-коды не совпадают.','err');
+ const b=$('chm');b.disabled=true;try{const x=await fresh();const km2=await derive(a,x.v.sm,x.v.iter);x.v.master=await enc(km2,S.raw);
+  for(const u of x.v.users){const code=await dec(S.km,u.c);u.c=await enc(km2,code)}
+  await saveVault(x.v,x.sha,'Смена мастер-кода');S.km=km2;$('nm1').value=$('nm2').value='';say('mntmsg','Мастер-код изменён.','ok')}
+ catch(e){say('mntmsg',e.message,'err')}finally{b.disabled=false}};
+
+route();
+}
+</script>
+</body>
+</html>
