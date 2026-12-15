@@ -46,6 +46,10 @@ details.card summary::after{content:"＋";float:right;color:var(--mute)}
 details[open].card summary::after{content:"－"}
 .hint{font-size:14px;color:var(--mute);margin-top:8px}
 .hint ol{margin:6px 0 0;padding-left:20px}
+.sp{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.sp h3{font:700 16px Manrope,sans-serif;margin:0 0 6px}
+.sp ul{margin:4px 0 0;padding-left:20px;max-height:220px;overflow:auto;font-size:14px}
+.src{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:500}
 @media(max-width:600px){.it{grid-template-columns:minmax(0,1fr) auto}.it code{grid-column:1/-1;order:3}}
 </style>
 </head>
@@ -88,6 +92,15 @@ details[open].card summary::after{content:"－"}
 <textarea id="add" placeholder="A7K29Q4M — Иванова Анна&#10;B3X81P0L — Сериков Ержан"></textarea>
 <div class="row"><button class="pri" id="addbtn">Добавить и опубликовать</button></div>
 <p class="msg" id="addmsg"></p>
+</section>
+
+<section class="card">
+<h2>Синхронизация с таблицей «Учет персонала»</h2>
+<p class="d">Доступ получают все со статусом «Активен». Уволенные отключаются автоматически. Сотрудники, добавленные вручную, не трогаются.</p>
+<div class="hint">Как выгрузить:<ol><li>Откройте таблицу «Учет персонала. Астана», лист «Общее».</li><li>Файл → Скачать → CSV (текущий лист).</li><li>Выберите скачанный файл ниже.</li></ol></div>
+<div class="row"><input id="csv" type="file" accept=".csv,text/csv"><button id="syncchk">Проверить</button></div>
+<div id="syncprev"></div>
+<p class="msg" id="syncmsg"></p>
 </section>
 
 <section class="card">
@@ -187,14 +200,14 @@ async function refresh(x){
  if(x.v.users.some(u=>u.name!=null)){await saveVault(x.v,x.sha,'Шифрование ФИО');x=await loadVault()}
  S.codes={};S.names={};
  for(const u of x.v.users){try{S.codes[u.id]=td.decode(await dec(S.km,u.c))}catch(_){S.codes[u.id]='?'}try{S.names[u.id]=u.n?td.decode(await dec(S.km,u.n)):(u.name||'')}catch(_){S.names[u.id]='?'}}
- S.users=x.v.users;render();
+ S.users=x.v.users;S.sync=x.v.sync;render();
 }
 const fmtD=s=>{try{return new Date(s).toLocaleDateString('ru-RU')}catch(_){return''}};
 function render(){
  const f=$('flt').value.trim().toLowerCase();
  const nm=u=>S.names[u.id]||'';const list=(S.users||[]).filter(u=>!f||nm(u).toLowerCase().includes(f)||(S.codes[u.id]||'').toLowerCase().includes(f)).sort((a,b)=>nm(a).localeCompare(nm(b),'ru'));
- $('cnt').textContent=(S.users||[]).length+' чел.';
- $('list').innerHTML=list.length?list.map(u=>`<div class="it" data-id="${esc(u.id)}"><div><div class="nm">${esc(nm(u))}</div><div class="meta">Добавлен ${esc(fmtD(u.added))}</div></div><code>${S.show?esc(S.codes[u.id]):'••••••'}</code><button class="dng" data-off="${esc(u.id)}">Отключить</button></div>`).join(''):'<p class="hint">Пока никого нет. Добавьте сотрудников выше.</p>';
+ $('cnt').textContent=(S.users||[]).length+' чел.'+(S.sync?' · синхр. '+fmtD(S.sync):'');
+ $('list').innerHTML=list.length?list.map(u=>`<div class="it" data-id="${esc(u.id)}"><div><div class="nm">${esc(nm(u))}</div><div class="meta">Добавлен ${esc(fmtD(u.added))}${u.src==='sheet'?'<span class="src">из таблицы</span>':''}</div></div><code>${S.show?esc(S.codes[u.id]):'••••••'}</code><button class="dng" data-off="${esc(u.id)}">Отключить</button></div>`).join(''):'<p class="hint">Пока никого нет. Добавьте сотрудников выше.</p>';
 }
 $('flt').oninput=render;
 $('showc').onclick=()=>{S.show=!S.show;$('showc').textContent=S.show?'Скрыть коды':'Показать коды';render()};
@@ -219,6 +232,51 @@ $('addbtn').onclick=async()=>{
  catch(e){say('addmsg',e.message,'err')}finally{btn.disabled=false}
 };
 
+
+function parseCSV(text){const rows=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+const hnorm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+async function readSheet(file){
+ if(!file)throw new Error('Выберите CSV-файл выгрузки.');
+ let text=await readFile(file);if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+ const rows=parseCSV(text);let hi=-1,ci={};
+ for(let r=0;r<Math.min(rows.length,5);r++){const h=rows[r].map(hnorm);const fio=h.indexOf('фио сотрудника'),st=h.indexOf('статус'),code=h.indexOf('код сотрудника');if(fio>=0&&st>=0&&code>=0){hi=r;ci={fio,st,code};break}}
+ if(hi<0)throw new Error('В файле не нашёл столбцы «ФИО сотрудника», «Статус», «Код сотрудника». Проверьте, что выгружен лист «Общее».');
+ const act=new Map();let skipped=0;
+ for(const r of rows.slice(hi+1)){if(hnorm(r[ci.st])!=='активен')continue;const code=String(r[ci.code]||'').trim(),name=String(r[ci.fio]||'').trim().replace(/\s+/g,' ');if(!code||!name){skipped++;continue}const n=normCode(code);if(!act.has(n))act.set(n,{code,name})}
+ return{act,skipped};
+}
+let PLAN=null;
+function planSync(v,act){
+ const byCode=new Map();for(const u of v.users){const c=S.codes[u.id];if(c&&c!=='?')byCode.set(normCode(c),u)}
+ const add=[],off=[],ren=[],adopt=[];
+ for(const[n,r]of act){const u=byCode.get(n);if(!u)add.push(r);else{if((S.names[u.id]||'')!==r.name)ren.push({u,name:r.name});if(u.src!=='sheet')adopt.push(u)}}
+ for(const u of v.users){if(u.src!=='sheet')continue;const n=normCode(S.codes[u.id]||'');if(!act.has(n))off.push(u)}
+ return{add,off,ren,adopt};
+}
+const li=a=>a.slice(0,300).map(x=>'<li>'+esc(x)+'</li>').join('')+(a.length>300?'<li>… и ещё '+(a.length-300)+'</li>':'');
+$('syncchk').onclick=async()=>{const b=$('syncchk');b.disabled=true;$('syncprev').innerHTML='';say('syncmsg','Читаю файл…');
+ try{const{act,skipped}=await readSheet($('csv').files[0]);await refresh();const x=await fresh();const p=planSync(x.v,act);PLAN={p,act};
+  const nothing=!p.add.length&&!p.off.length&&!p.ren.length&&!p.adopt.length;
+  $('syncprev').innerHTML=`<div class="sp"><h3>Активных в таблице: ${act.size}</h3>${skipped?`<p class="hint">Пропущено строк без кода или ФИО: ${skipped}</p>`:''}
+  ${p.add.length?`<h3 style="margin-top:12px">Добавить: ${p.add.length}</h3><ul>${li(p.add.map(r=>r.name))}</ul>`:''}
+  ${p.off.length?`<h3 style="margin-top:12px">Отключить (нет среди активных): ${p.off.length}</h3><ul>${li(p.off.map(u=>S.names[u.id]))}</ul>`:''}
+  ${p.ren.length?`<h3 style="margin-top:12px">Обновить ФИО: ${p.ren.length}</h3><ul>${li(p.ren.map(r=>(S.names[r.u.id]||'')+' → '+r.name))}</ul>`:''}
+  ${p.adopt.length?`<p class="hint">Уже есть на сайте и найдены в таблице: ${p.adopt.length} — дальше они будут обновляться по таблице.</p>`:''}
+  ${nothing?'<p class="hint">Всё совпадает, изменений нет.</p>':`<div class="row"><button class="pri" id="syncgo">Применить и опубликовать</button></div>`}</div>`;
+  say('syncmsg','');const g=$('syncgo');if(g)g.onclick=applySync}
+ catch(e){say('syncmsg',e.message,'err')}finally{b.disabled=false}};
+async function applySync(){const g=$('syncgo');g.disabled=true;
+ try{await refresh();const x=await fresh();const p=planSync(x.v,PLAN.act);
+  const offIds=new Set(p.off.map(u=>u.id));x.v.users=x.v.users.filter(u=>!offIds.has(u.id));
+  for(const r of p.ren){const u=x.v.users.find(z=>z.id===r.u.id);if(u){u.n=await enc(S.km,te.encode(r.name));delete u.name}}
+  for(const a of p.adopt){const u=x.v.users.find(z=>z.id===a.id);if(u)u.src='sheet'}
+  let i=0;for(const r of p.add){i++;if(i%5===1||i===p.add.length)say('syncmsg',`Шифрую ${i} из ${p.add.length}…`);const kc=await derive(r.code,x.v.su,x.v.iter);
+   x.v.users.push({id:b64(rnd(6)).replace(/[+/=]/g,'x'),src:'sheet',n:await enc(S.km,te.encode(r.name)),added:new Date().toISOString(),w:await enc(kc,S.raw),c:await enc(S.km,te.encode(r.code))})}
+  x.v.sync=new Date().toISOString();say('syncmsg','Публикую…');
+  await saveVault(x.v,x.sha,`Синхронизация: +${p.add.length} −${p.off.length}`);
+  PLAN=null;$('syncprev').innerHTML='';$('csv').value='';await refresh();
+  say('syncmsg',`Готово: добавлено ${p.add.length}, отключено ${p.off.length}, обновлено ФИО ${p.ren.length}. На сайте — через 1–2 минуты. Удалите скачанный CSV с компьютера: в нём персональные данные.`,'ok')}
+ catch(e){say('syncmsg',e.message,'err');g.disabled=false}}
 $('list').onclick=async e=>{
  const b=e.target.closest('[data-off]');if(!b)return;const id=b.dataset.off;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно отключить?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Отключить'}},4000);return}
