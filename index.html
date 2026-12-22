@@ -94,6 +94,26 @@ function boot(data){
  const app=$('app');app.innerHTML=data.app.html;$('gate').hidden=true;app.hidden=false;
  new Function('DATA','onLogout',data.app.js)(data,onLogout);
 }
+/* Поиск новостроек: разговорные слова → понятные поиску («2шки», «двушки», «2ка» → «2-комн») */
+try{(()=>{
+ const E='(?=[\\s,.;]|$)',B='(^|[\\s,;])';
+ const R=[[new RegExp(B+'([1-5])\\s*-?\\s*(?:(?:х|ух|ех|но)?\\s*-?\\s*ком[а-яё]*|шк[а-яё]*|к[аиу]|х)\\.?'+E,'gi'),(m,b,n)=>b+n+'-комн'],
+  ...[['однушк|однуш|одноком|однёшк|единичк',1],['двушк|двуш|двухком|двойк',2],['тр[её]шк|тр[её]ш|тр[её]хком|тройк',3],['четыр[её]шк|четыр[её]хком|четв[её]рк',4]].map(([w,n])=>[new RegExp(B+'(?:'+w+')[а-яё]*'+E,'gi'),(m,b)=>b+n+'-комн'])];
+ const norm=v=>R.reduce((s,[re,f])=>s.replace(re,f),v);
+ const P=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),seen=new WeakMap();
+ const box=el=>{let p=el;for(let i=0;i<5&&p;i++){p=p.parentElement;if(!p||p.querySelectorAll('input[type=text],input[type=search],input:not([type]),textarea').length>1)return null;if(/Какой объект ищем/.test(p.textContent))return p}return null};
+ const hook=el=>{
+  if(!(el instanceof HTMLInputElement)||!/^(text|search)$/.test(el.type)||seen.has(el)||!box(el))return;
+  const o={wide:false,t:0};seen.set(el,o);
+  Object.defineProperty(el,'value',{configurable:true,get(){const v=norm(P.get.call(el));return o.wide&&/^\s*\d-комн\s*$/.test(v)?v.trim()+' от 1 млн':v},set(v){P.set.call(el,v)}});
+ };
+ addEventListener('focusin',e=>hook(e.target),true);
+ addEventListener('input',e=>{const el=e.target;hook(el);const o=seen.get(el);if(!o||!e.isTrusted)return;
+  o.wide=false;clearTimeout(o.t);
+  /* если поиск не принимает одну комнатность без цены — повторить с ценой «от 1 млн» */
+  o.t=setTimeout(()=>{const b=box(el);if(!/^\s*\d-комн\s*$/.test(norm(P.get.call(el))))return;const p=b&&b.parentElement;if(p&&/найдено ЖК:\s*0(?!\d)/.test(p.textContent)){o.wide=true;el.dispatchEvent(new Event('input',{bubbles:true}))}},500);
+ },true);
+})()}catch(e){console.error(e)}
 const form=$('gform'),codeI=$('code'),btn=$('enter'),gerr=$('gerr');
 async function tryCode(code,silent){
  btn.disabled=true;btn.textContent='Проверяем код…';gerr.textContent='';
