@@ -10,9 +10,9 @@ const [file, sha] = process.argv.slice(2);
 if (!file) stop('не указан файл');
 let text = fs.readFileSync(file, 'utf8');
 if (!text.trimStart().startsWith('{')) {
-  // сохранённый ответ инструмента: массив блоков, нужный блок обёрнут в служебный тег
-  let blocks; try { blocks = JSON.parse(text).map(b => b.text || ''); } catch { stop('непонятный формат файла'); }
-  const m = blocks.map(b => b.match(/^<(untrusted-document-[0-9a-f]+)>([\s\S]*)<\/\1>\s*$/)).find(Boolean);
+  // сохранённый ответ инструмента: массив блоков или простой текст, документ обёрнут в служебный тег
+  let blocks; try { blocks = JSON.parse(text).map(b => b.text || ''); } catch { blocks = [text]; }
+  const m = blocks.map(b => b.match(/^<(untrusted-document-[0-9a-f]+)>([\s\S]*)<\/\1>\s*$/m)).find(Boolean);
   if (!m) stop('в ответе нет документа');
   text = m[2];
 }
