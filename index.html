@@ -94,6 +94,14 @@ function boot(data){
  const app=$('app');app.innerHTML=data.app.html;$('gate').hidden=true;app.hidden=false;
  new Function('DATA','onLogout',data.app.js)(data,onLogout);
 }
+/* Новостройки → «Подборка для клиента» (novo/pick.js): после расшифровки каталога передаём его модулю */
+try{(()=>{
+ const P=SubtleCrypto.prototype,d0=P.decrypt;let on=false;
+ P.decrypt=async function(...a){const r=await d0.apply(this,a);
+  try{if(r.byteLength>50000&&/^\s*\{\s*"meta"/.test(td.decode(new Uint8Array(r,0,64)))){const c=JSON.parse(td.decode(r));
+   if(Array.isArray(c.devs)){window.__novo=c;if(!on){on=true;const s=document.createElement('script');s.src='novo/pick.js?v=1';document.head.appendChild(s)}}}}catch(e){console.error(e)}
+  return r};
+})()}catch(e){console.error(e)}
 /* Поиск новостроек: разговорные слова → понятные поиску («2шки», «двушки», «2ка» → «2-комн») */
 try{(()=>{
  const E='(?=[\\s,.;]|$)',B='(^|[\\s,;])';
